@@ -38,6 +38,8 @@ server:
     min-response-size: 2KB
 
 app:
+  # Comma-separated emails of EXISTING accounts to promote to ADMIN at startup (register the account first).
+  admin-emails: ${ADMIN_EMAILS:}
   jwt:
     # Override in production. At least 32 random bytes are required.
     secret: ${JWT_SECRET:n3-development-secret-change-before-production-2026}

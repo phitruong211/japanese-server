@@ -63,7 +63,10 @@ DB_PASSWORD=YOUR_DATABASE_PASSWORD
 JWT_SECRET=YOUR_RANDOM_SECRET_AT_LEAST_32_BYTES
 CORS_ALLOWED_ORIGINS=https://YOUR_FRONTEND_DOMAIN
 GOOGLE_CLIENT_ID=YOUR_CLIENT_ID.apps.googleusercontent.com
+ADMIN_EMAILS=email-tai-khoan-cua-ban@example.com
 ```
+
+`ADMIN_EMAILS` nâng các tài khoản **đã đăng ký** lên quản trị viên mỗi lần server khởi động (phân cách bằng dấu phẩy). Đăng ký tài khoản trước, đặt biến, rồi khởi động lại; đăng xuất và đăng nhập lại để thấy mục **Quản trị** (`/admin`). Cách khác: chạy SQL `UPDATE app_users SET role = 'ADMIN' WHERE email = '...';`.
 
 Dùng hostname MySQL truy cập được từ server deploy, không dùng `localhost`.
 Database phải tồn tại trước; Flyway tự tạo bảng khi ứng dụng khởi động.

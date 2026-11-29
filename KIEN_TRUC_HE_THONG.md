@@ -766,6 +766,20 @@ Chỉ **deck sourceType IMPORT** được chia sẻ. Nhóm có thể chứa lo�
 
 Key write từ điển: 16–100 ký tự ASCII chữ/số/underscore/hyphen. Kết quả add gồm `cardId`, `deckId`, `outcome: added|alreadyExists`, `cardCount`, `available`. Reuse key khác payload → 409; replay của card đã move/xóa có thể trả available=false.
 
+### 7.5b. Quản trị và lượt truy cập
+
+| Method | Path | Quyền/chức năng |
+|---|---|---|
+| POST | `/events/visit` | Public, rate limit 60/phút/IP. `{visitorId,section}`: `visitorId` là UUID ngẫu nhiên trong localStorage (`analytics:visitor_id`); `section` chỉ là tên route (`today`, `library/kanji`…), token/mã chia sẻ thành `other`. Không lưu IP hay URL đầy đủ |
+| GET | `/admin/overview?days=1..365` | Tổng quan: tài khoản, khách/thành viên truy cập, lượt xem, lượt ôn, tỉ lệ nhớ, chuỗi theo ngày, giờ/thứ học, trang xem nhiều, top người học |
+| GET | `/admin/users?query&sort&page` | Danh sách tài khoản + lần truy cập/ôn cuối, số bộ, lượt ôn và tỉ lệ nhớ 30 ngày |
+| GET/PATCH | `/admin/users/{id}` | Chi tiết thói quen (chuỗi ngày, giờ học, thời gian trả lời) / đổi `role` USER↔ADMIN hoặc `status` ACTIVE↔LOCKED; không tự sửa chính mình; khóa thì thu hồi mọi refresh token |
+| GET | `/admin/decks?query&filter&sort&page` | Mọi bộ thẻ chưa xóa; filter `all/public/shared/reported/review/removed` |
+| POST | `/admin/decks/{id}/unlist` | Ẩn khỏi thư viện công khai, link vẫn hoạt động |
+| DELETE | `/admin/decks/{id}` | Xóa mềm (`deleted_at`), hủy link/mã, đóng báo cáo đang mở |
+
+Tất cả `/admin/**` cần `ROLE_ADMIN` ở SecurityConfig và service kiểm tra lại role/status trong DB. Ngày/giờ thống kê theo UTC+7. Tài khoản admin đầu tiên: đặt `ADMIN_EMAILS` (email tài khoản **đã đăng ký**) rồi khởi động lại server; `AdminBootstrap` chỉ nâng quyền tài khoản đã tồn tại vì đăng ký không xác minh email. Trang FE: `/admin` (`components/admin/AdminPage.tsx`), `/admin/reports`.
+
 ### 7.6. Lỗi và hợp đồng HTTP
 
 `ApiExceptionHandler` trả `{timestamp,status,error,message,path,fieldErrors,code}` cho lỗi nghiệp vụ/validation/optimistic locking. Security entrypoint và ImportSizeFilter có body tối giản riêng, nên FE chỉ nên phụ thuộc trường có thể có, không giả định mọi lỗi có đầy đủ envelope.
@@ -861,7 +875,7 @@ Tab JLPT dùng 12 bài luyện N4/N3/N2 và 24 câu hỏi tự biên soạn theo
 
 Token FE đang ở localStorage, không phải refresh cookie HttpOnly. XSS hoặc script cùng origin bị xâm nhập có thể đọc token; renderer an toàn và CSP là lớp giảm rủi ro, không xóa ranh giới này. Nginx có CSP nhưng `vercel.json` không có cùng cấu hình header; không coi header của Nginx là bảo đảm cho mọi cách deploy.
 
-Schema có role ADMIN và status LOCKED/DISABLED, nhưng không có module quản trị đầy đủ hoặc API admin trong source được khảo sát. `login`, `refresh` và `/auth/me` kiểm tra ACTIVE. JWT filter vẫn chỉ parse claim, không truy vấn DB: access token đã cấp cho tài khoản vừa bị khóa còn dùng được tới khi hết hạn (mặc định 15 phút), nhưng không gia hạn được. Logout thu hồi refresh của thiết bị; không có blacklist access token.
+Schema có role ADMIN và status LOCKED/DISABLED; module `admin` (mục 7.5b) cho admin khóa/mở tài khoản và cấp/thu quyền. `login`, `refresh` và `/auth/me` kiểm tra ACTIVE. JWT filter vẫn chỉ parse claim, không truy vấn DB: access token đã cấp cho tài khoản vừa bị khóa còn dùng được tới khi hết hạn (mặc định 15 phút), nhưng không gia hạn được. Logout thu hồi refresh của thiết bị; không có blacklist access token.
 
 Không thấy rate limiter, email verification flow, password reset, token/session cleanup scheduler, metrics/Actuator hoặc job backup DB trong mã ứng dụng này. Đây là phần cần bổ sung nếu yêu cầu vận hành cần đến, không phải khẳng định hạ tầng bên ngoài không có các cơ chế đó.
 
