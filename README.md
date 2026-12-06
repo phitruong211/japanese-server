@@ -80,6 +80,22 @@ docker run --rm -p 8080:8080 --env-file .env japanese-server
 Nếu thử trên máy cá nhân với MySQL ngoài container, sửa `DB_URL` trong file môi trường
 phù hợp; trên Docker Desktop có thể dùng `host.docker.internal` để truy cập máy host.
 
+## Nhắc học trên Discord
+
+Mỗi ngày 7h bot gửi lời nhắc vào kênh Discord; 21h điểm danh và tag người đã nhập Discord ID (web → Cài đặt → Học tập) nhưng chưa học đủ từ mới hoặc còn thẻ đến hạn.
+
+1. Discord: kênh học → Chỉnh sửa kênh → Tích hợp → Webhook → Tạo webhook → Sao chép URL.
+2. Đặt biến môi trường cho backend rồi khởi động lại:
+
+```bash
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...   # để trống = tắt
+DISCORD_APP_URL=https://your-frontend/decks
+DISCORD_DAILY_NEW_TARGET=30
+DISCORD_ZONE=Asia/Ho_Chi_Minh
+DISCORD_MORNING_CRON="0 0 7 * * *"
+DISCORD_CHECK_CRON="0 0 21 * * *"
+```
+
 ## Luồng thử nhanh
 
 Đăng ký:
