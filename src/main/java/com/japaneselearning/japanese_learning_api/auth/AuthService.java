@@ -146,6 +146,15 @@ public class AuthService {
         settings.findById(userId).filter(s -> replace || s.getDiscordUserId() == null).ifPresent(s -> s.setDiscordUserId(discordId));
     }
 
+    /** A new session for an account that proved itself elsewhere (see LoginHandoffService). */
+    @Transactional
+    public AuthDtos.AuthResponse issueFor(UUID userId, String deviceName) {
+        User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("Không tìm thấy người dùng"));
+        requireActive(user);
+        user.setLastLoginAt(Instant.now());
+        return issue(user, deviceName);
+    }
+
     @Transactional
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
         User user = users.findByEmailIgnoreCase(normalizeEmail(request.email()))
