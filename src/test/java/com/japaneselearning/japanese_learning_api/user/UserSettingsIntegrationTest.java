@@ -51,6 +51,6 @@ class UserSettingsIntegrationTest {
 
     private UserSettingsDtos.UpdateRequest request(int dailyNewLimit, int again, int good, String retention) {
         return new UserSettingsDtos.UpdateRequest(null, null, null, null, null, null, null, null,
-                dailyNewLimit, again, good, new BigDecimal(retention), null);
+                dailyNewLimit, again, good, new BigDecimal(retention), null, null);
     }
 }

@@ -23,9 +23,15 @@ public final class AuthDtos {
 
     public record GoogleLoginRequest(@NotBlank String idToken, @Size(max = 200) String deviceName) {}
     public record GoogleLinkRequest(@NotBlank String idToken) {}
+    /** create=false only signs in a linked account; create=true also makes a new account for an unlinked Discord user. */
+    public record DiscordLoginRequest(@NotBlank @Size(max = 200) String code, boolean create, @Size(max = 200) String deviceName) {}
+    public record DiscordLinkRequest(@NotBlank @Size(max = 200) String code) {}
+    public record HandoffClaimRequest(@NotBlank @Size(max = 20) String code, @NotBlank @Size(max = 100) String secret, @Size(max = 200) String deviceName) {}
+    public record HandoffApproveRequest(@NotBlank @Size(max = 20) String code) {}
     public record RefreshRequest(@NotBlank String refreshToken, @Size(max = 200) String deviceName) {}
     public record LogoutRequest(@NotBlank String refreshToken) {}
     public record AuthResponse(String accessToken, String refreshToken, long expiresIn, UserResponse user) {}
     public record UserResponse(UUID id, String email, String displayName, String avatarUrl, String role,
-                               String locale, String timezone, Instant createdAt, boolean googleLinked) {}
+                               String locale, String timezone, Instant createdAt, boolean googleLinked,
+                               boolean discordLinked) {}
 }

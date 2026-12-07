@@ -48,3 +48,14 @@ app:
     client-id: ${GOOGLE_CLIENT_ID:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  discord:
+    # OAuth2 app of the Discord Activity (Developer Portal → OAuth2). Empty disables Discord sign-in.
+    client-id: ${DISCORD_CLIENT_ID:}
+    client-secret: ${DISCORD_CLIENT_SECRET:}
+    # Incoming webhook of the study channel. Empty disables every Discord message.
+    webhook-url: ${DISCORD_WEBHOOK_URL:}
+    app-url: ${DISCORD_APP_URL:http://localhost:5173/decks}
+    daily-new-target: ${DISCORD_DAILY_NEW_TARGET:30}
+    zone: ${DISCORD_ZONE:Asia/Ho_Chi_Minh}
+    morning-cron: ${DISCORD_MORNING_CRON:0 0 7 * * *}
+    check-cron: ${DISCORD_CHECK_CRON:0 0 21 * * *}

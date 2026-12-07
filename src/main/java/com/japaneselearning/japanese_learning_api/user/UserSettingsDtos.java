@@ -23,11 +23,14 @@ public final class UserSettingsDtos {
             @Min(1) @Max(30) Integer srsAgainMinutes,
             @Min(2) @Max(720) Integer srsGoodMinutes,
             @DecimalMin("0.900") @DecimalMax("0.950") BigDecimal srsDesiredRetention,
-            Boolean reducedMotion) {}
+            Boolean reducedMotion,
+            // Discord snowflake; empty string unlinks.
+            @Pattern(regexp = "\\d{17,20}|") String discordUserId) {}
 
     public record Response(String theme, String fontSize, boolean showFurigana, boolean autoPlayAudio,
                            int dailyGoal, int ankiSessionMinutes, boolean reducedMotion,
                            boolean showFuriganaFront, boolean showFuriganaBack,
                            int srsDailyNewLimit,
-                           int srsAgainMinutes, int srsGoodMinutes, BigDecimal srsDesiredRetention) {}
+                           int srsAgainMinutes, int srsGoodMinutes, BigDecimal srsDesiredRetention,
+                           String discordUserId) {}
 }

@@ -49,6 +49,7 @@ public class UserSettingsController {
         settings.setSrsGoodMinutes(nextGood);
         settings.setSrsDesiredRetention(nextRetention.setScale(3));
         if (request.reducedMotion() != null) settings.setReducedMotion(request.reducedMotion());
+        if (request.discordUserId() != null) settings.setDiscordUserId(request.discordUserId().isEmpty() ? null : request.discordUserId());
         return response(settings);
     }
 
@@ -60,6 +61,6 @@ public class UserSettingsController {
         return new UserSettingsDtos.Response(s.getTheme(), s.getFontSize(), s.isShowFurigana(), s.isAutoPlayAudio(),
                 s.getDailyGoal(), s.getAnkiSessionMinutes(), s.isReducedMotion(),
                 s.isShowFuriganaFront(), s.isShowFuriganaBack(), s.getSrsDailyNewLimit(), s.getSrsAgainMinutes(),
-                s.getSrsGoodMinutes(), s.getSrsDesiredRetention());
+                s.getSrsGoodMinutes(), s.getSrsDesiredRetention(), s.getDiscordUserId() == null ? "" : s.getDiscordUserId());
     }
 }
