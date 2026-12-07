@@ -96,6 +96,10 @@ DISCORD_MORNING_CRON="0 0 7 * * *"
 DISCORD_CHECK_CRON="0 0 21 * * *"
 ```
 
+## Đăng nhập bằng Discord (Discord Activity)
+
+Web chạy được ngay trong Discord. Đặt `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` (Discord Developer Portal → OAuth2) và thêm `https://<DISCORD_CLIENT_ID>.discordsays.com` vào `CORS_ALLOWED_ORIGINS`. Hướng dẫn đầy đủ: `docs/discord-activity.md` trong repo frontend.
+
 ## Luồng thử nhanh
 
 Đăng ký:

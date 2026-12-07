@@ -23,6 +23,9 @@ public class AuthController {
     @PostMapping("/google")
     AuthDtos.AuthResponse google(@Valid @RequestBody AuthDtos.GoogleLoginRequest request) { return authService.loginWithGoogle(request); }
 
+    @PostMapping("/discord")
+    AuthDtos.AuthResponse discord(@Valid @RequestBody AuthDtos.DiscordLoginRequest request) { return authService.loginWithDiscord(request); }
+
     @PostMapping("/refresh")
     AuthDtos.AuthResponse refresh(@Valid @RequestBody AuthDtos.RefreshRequest request) { return authService.refresh(request); }
 

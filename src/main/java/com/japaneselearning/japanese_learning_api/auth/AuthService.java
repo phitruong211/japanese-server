@@ -32,11 +32,12 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final GoogleTokenVerifier googleVerifier;
+    private final DiscordOAuthClient discordClient;
     private final long refreshTokenDays;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public AuthService(UserRepository users, UserSettingsRepository settings, RefreshTokenRepository refreshTokens,
-                       PasswordEncoder passwordEncoder, JwtService jwtService, GoogleTokenVerifier googleVerifier,
+                       PasswordEncoder passwordEncoder, JwtService jwtService, GoogleTokenVerifier googleVerifier, DiscordOAuthClient discordClient,
                        @Value("${app.jwt.refresh-token-days}") long refreshTokenDays) {
         this.users = users;
         this.settings = settings;
@@ -44,6 +45,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.googleVerifier = googleVerifier;
+        this.discordClient = discordClient;
         this.refreshTokenDays = refreshTokenDays;
     }
 
@@ -103,6 +105,45 @@ public class AuthService {
         user.setGoogleSub(google.subject());
         if (user.getAvatarUrl() == null) user.setAvatarUrl(google.pictureUrl());
         return toResponse(user);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse loginWithDiscord(AuthDtos.DiscordLoginRequest request) {
+        DiscordOAuthClient.DiscordIdentity discord = discordClient.exchange(request.code());
+        User user = users.findByDiscordId(discord.id()).orElse(null);
+        if (user == null) {
+            if (!request.create()) throw new ApiException(HttpStatus.CONFLICT, "DISCORD_NOT_LINKED",
+                    "Tài khoản Discord này chưa liên kết với tài khoản học nào.");
+            user = new User();
+            user.setId(UUID.randomUUID());
+            // Discord accounts sign in through Discord only; a reserved .invalid address keeps the email column unique and unreachable.
+            user.setEmail(discord.id() + "@discord.invalid");
+            user.setDiscordId(discord.id());
+            user.setDisplayName(discord.displayName());
+            create(user);
+        }
+        requireActive(user);
+        remindOnDiscord(user.getId(), discord.id(), false);
+        user.setLastLoginAt(Instant.now());
+        return issue(user, request.deviceName());
+    }
+
+    @Transactional
+    public AuthDtos.UserResponse linkDiscord(UUID userId, String code) {
+        DiscordOAuthClient.DiscordIdentity discord = discordClient.exchange(code);
+        User user = users.findById(userId).orElseThrow(() -> ApiException.notFound("Không tìm thấy người dùng"));
+        requireActive(user);
+        users.findByDiscordId(discord.id()).filter(owner -> !owner.getId().equals(userId)).ifPresent(owner -> {
+            throw new ApiException(HttpStatus.CONFLICT, "DISCORD_ALREADY_LINKED", "Tài khoản Discord này đã liên kết với tài khoản khác.");
+        });
+        user.setDiscordId(discord.id());
+        remindOnDiscord(userId, discord.id(), true);
+        return toResponse(user);
+    }
+
+    /** The 21h study check tags this ID; a verified link replaces a hand-typed one. */
+    private void remindOnDiscord(UUID userId, String discordId, boolean replace) {
+        settings.findById(userId).filter(s -> replace || s.getDiscordUserId() == null).ifPresent(s -> s.setDiscordUserId(discordId));
     }
 
     @Transactional
@@ -179,6 +220,7 @@ public class AuthService {
 
     private AuthDtos.UserResponse toResponse(User user) {
         return new AuthDtos.UserResponse(user.getId(), user.getEmail(), user.getDisplayName(), user.getAvatarUrl(),
-                user.getRole().name(), user.getLocale(), user.getTimezone(), user.getCreatedAt(), user.getGoogleSub() != null);
+                user.getRole().name(), user.getLocale(), user.getTimezone(), user.getCreatedAt(), user.getGoogleSub() != null,
+                user.getDiscordId() != null);
     }
 }

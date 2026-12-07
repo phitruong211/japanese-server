@@ -49,6 +49,9 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
   discord:
+    # OAuth2 app of the Discord Activity (Developer Portal → OAuth2). Empty disables Discord sign-in.
+    client-id: ${DISCORD_CLIENT_ID:}
+    client-secret: ${DISCORD_CLIENT_SECRET:}
     # Incoming webhook of the study channel. Empty disables every Discord message.
     webhook-url: ${DISCORD_WEBHOOK_URL:}
     app-url: ${DISCORD_APP_URL:http://localhost:5173/decks}
